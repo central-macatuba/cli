@@ -34,6 +34,7 @@ program
   .option("--json", t("option.json"))
   .option("--profile <name>", t("option.profile"))
   .option("--verbose", t("option.verbose"))
+  .option("--debug", t("option.debug"))
   .option("--quiet", t("option.quiet"))
   .option("--no-color", t("option.noColor"));
 
@@ -45,6 +46,7 @@ program.hook("preAction", (command) => {
   const options = command.optsWithGlobals();
   if (typeof options.profile === "string") process.env.CM_PROFILE = options.profile;
   if (options.verbose) process.env.CM_VERBOSE = "1";
+  if (options.debug) process.env.CM_DEBUG = "1";
   if (options.quiet) process.env.CM_QUIET = "1";
 });
 

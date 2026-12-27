@@ -4,6 +4,9 @@ import { spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { CliError } from "../core/errors.js";
+import { createDebugFetch } from "../core/logger.js";
+
+export const DEFAULT_API_BASE_URL = "https://publica.api.centralmacatuba.qzz.io";
 
 const SDK_PACKAGE = "@centralmacatuba/api";
 
@@ -80,6 +83,6 @@ export async function createApiClient(baseUrl?: string): Promise<object> {
     throw new CliError("The installed public API SDK does not export a valid CentralMacatubaSDK constructor.", 2);
   }
 
-  const Constructor = (loaded as { CentralMacatubaSDK: new (options?: { baseUrl?: string; timeoutMs?: number }) => object }).CentralMacatubaSDK;
-  return new Constructor({ ...(baseUrl ? { baseUrl } : {}), timeoutMs: 60_000 });
+  const Constructor = (loaded as { CentralMacatubaSDK: new (options?: { baseUrl?: string; timeoutMs?: number; fetch?: typeof fetch }) => object }).CentralMacatubaSDK;
+  return new Constructor({ ...(baseUrl ? { baseUrl } : {}), timeoutMs: 60_000, fetch: createDebugFetch("api") });
 }
