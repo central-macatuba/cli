@@ -116,9 +116,15 @@ cm id whoami
 Opções globais:
 
 - `--profile <name>`: seleciona um perfil existente para a execução atual.
-- `--verbose`: habilita mensagens de diagnóstico sem expor parâmetros sensíveis.
-- `--quiet`: suprime mensagens informativas não essenciais.
+- `--debug` / `--verbose`: aliases que habilitam registros de diagnóstico sanitizados em **stderr** (prefixo `[cm:debug]`), sem poluir stdout/`--json`. Equivalem a `CM_DEBUG=1` / `CM_VERBOSE=1`; qualquer um dos dois liga o debug.
+- `--quiet`: suprime mensagens informativas não essenciais; não silencia debug pedido explicitamente.
 - `--no-color`: desativa cores.
+
+### Debug não é ambiente
+
+Debug só observa: os registros mostram comando/recurso, host+caminho (sem query), status e duração das chamadas HTTP e, no CM ID, apenas a etapa e o issuer — nunca códigos de dispositivo, tokens, cabeçalhos ou corpos. Não existe `CM_ENV` na CLI: para apontar para um ambiente de desenvolvimento, crie um perfil próprio e selecione-o explicitamente, por exemplo `centralmacatuba config set profile dev`, `centralmacatuba --profile dev config set api.baseUrl https://api-dev.example.com` e, se for o caso, `id.issuer` com `id.allowCustomIssuer true` nesse perfil. `centralmacatuba doctor` mostra o modo debug, o perfil ativo e os endpoints efetivos, para o ambiente nunca ficar silencioso.
+
+> EN: `--debug`/`--verbose` (or `CM_DEBUG=1`/`CM_VERBOSE=1`) enable sanitized `[cm:debug]` diagnostics on stderr only; stdout/`--json` stay clean, and `--quiet` never silences explicitly requested debug. Debug is not an environment: there is no `CM_ENV`; use a named profile (`--profile dev` with its own `api.baseUrl`/`id.issuer`) to target a development environment, and check the effective profile/endpoints with `centralmacatuba doctor`.
 
 Use `--json` para saída estruturada:
 

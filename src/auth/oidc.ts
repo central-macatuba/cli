@@ -2,7 +2,7 @@ import { createRemoteJWKSet, customFetch, jwtVerify } from "jose";
 import { readConfig } from "../core/config.js";
 import { CliError } from "../core/errors.js";
 import { sanitizeTerminalText, writeOutput } from "../core/output.js";
-import { debug, info } from "../core/logger.js";
+import { createDebugFetch, debug, info } from "../core/logger.js";
 import { translateText } from "../core/i18n.js";
 import { advanceAuthGeneration, deleteVault, loadTokens, readAuthGeneration, saveTokens, withVaultLock, type StoredTokens } from "./vault.js";
 import { resolveVaultPassphrase } from "./passphrase.js";
@@ -10,7 +10,7 @@ import { access } from "node:fs/promises";
 import { constants } from "node:fs";
 import { getVaultPath } from "./vault.js";
 
-const DEFAULT_ISSUER = "https://id.centralmacatuba.qzz.io";
+export const DEFAULT_ISSUER = "https://id.centralmacatuba.qzz.io";
 // Registered CM ID client for the official CLI (public native client, device flow).
 export const DEFAULT_CLIENT_ID = "mBsfwLdpVGOtFgIKeRrAuTHhlGRzGgAN";
 export const DEFAULT_SCOPES = "openid profile offline_access";
@@ -109,14 +109,14 @@ export async function discoverOidcMetadata(issuer: string): Promise<OidcMetadata
   // Revalidate here so direct callers cannot bypass the issuer checks;
   // the custom-issuer opt-in gate itself stays in getSettings().
   const validatedIssuer = validateIssuerOrigin(issuer, true);
-  debug(`Discovering OIDC metadata from ${validatedIssuer}`);
+  debug(`oidc discovery issuer=${validatedIssuer}`);
   let response: Response;
   try {
     // False positive (SSRF): validatedIssuer is a pure HTTPS origin, a
     // custom issuer requires the user's explicit opt-in, redirects are
     // forbidden below and discovery endpoints are checked same-origin.
     // nosemgrep
-    response = await fetch(`${validatedIssuer}/.well-known/openid-configuration`, {
+    response = await createDebugFetch("oidc discovery")(`${validatedIssuer}/.well-known/openid-configuration`, {
       headers: { accept: "application/json" },
       redirect: "error",
       signal: AbortSignal.timeout(15_000),
@@ -173,7 +173,7 @@ function getRemoteJwks(metadata: OidcMetadata): ReturnType<typeof createRemoteJW
         requestUrl.username || requestUrl.password) {
       throw new CliError("The CM ID JWKS request escaped the validated issuer origin.", 2);
     }
-    return fetch(input, {
+    return createDebugFetch("oidc jwks")(input, {
       ...init,
       redirect: "error",
       signal: init?.signal ?? AbortSignal.timeout(15_000),
@@ -222,7 +222,8 @@ async function requestDeviceCode(metadata: OidcMetadata, clientId: string, scope
   const endpoint = metadata.device_authorization_endpoint;
   if (!endpoint) throw new CliError("The configured CM ID issuer does not advertise OAuth Device Authorization.", 1);
   const body = new URLSearchParams({ client_id: clientId, scope: scopes });
-  const response = await fetch(endpoint, {
+  debug(`oidc device-authorization issuer=${metadata.issuer}`);
+  const response = await createDebugFetch("oidc device-authorization")(endpoint, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
     body,
@@ -260,7 +261,7 @@ async function pollForTokens(
   let interval = Math.max(1, Math.min(suppliedInterval, 60));
   while (Date.now() < expiresAt) {
     await new Promise((resolve) => setTimeout(resolve, interval * 1000));
-    const response = await fetch(metadata.token_endpoint, {
+    const response = await createDebugFetch("oidc token-poll")(metadata.token_endpoint, {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
       redirect: "error",
@@ -333,9 +334,9 @@ async function refreshIfNeeded(
   const previousSubject = identity.sub;
 
   if (current.expires_at <= Date.now() + 60_000 || !identity) {
-    debug("Refreshing the CM ID session");
+    debug(`oidc refresh issuer=${metadata.issuer}`);
     if (!current.refresh_token) throw new CliError("The CM ID session expired. Run centralmacatuba id login again.", 2);
-    const response = await fetch(metadata.token_endpoint, {
+    const response = await createDebugFetch("oidc refresh")(metadata.token_endpoint, {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
       redirect: "error",
@@ -392,7 +393,8 @@ export async function revokeOAuthToken(
   if (!metadata.revocation_endpoint) {
     throw new CliError("The CM ID issuer does not publish a revocation endpoint. The local session was preserved; use id logout --local-only only if you accept that remote tokens may remain active.", 2);
   }
-  const response = await fetch(metadata.revocation_endpoint, {
+  debug(`oidc revocation issuer=${metadata.issuer}`);
+  const response = await createDebugFetch("oidc revocation")(metadata.revocation_endpoint, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     redirect: "error",
@@ -420,7 +422,7 @@ async function loginToCmIdLocked(json = false): Promise<void> {
     return advanceAuthGeneration();
   });
   const passphrase = await resolveVaultPassphrase(true);
-  debug("Requesting OAuth Device Authorization code");
+  debug(`oidc login issuer=${issuer}`);
   const device = await requestDeviceCode(metadata, clientId, scopes);
   const verificationUrl = device.verification_uri_complete || device.verification_uri;
   process.stderr.write(`${translateText("Authorize Central Macatuba CLI in your browser:")}\n`);
@@ -493,7 +495,7 @@ async function whoAmICmIdLocked(json = false): Promise<void> {
   if (stored.logout_pending) throw new CliError("CM ID logout is pending. Run id logout again before using this session.", 2);
   const refreshed = await refreshIfNeeded(stored, metadata, clientId, passphrase);
   if (refreshed.tokens !== stored) await saveTokens(refreshed.tokens, passphrase);
-  const response = await fetch(metadata.userinfo_endpoint, {
+  const response = await createDebugFetch("oidc userinfo")(metadata.userinfo_endpoint, {
     headers: { authorization: `Bearer ${refreshed.tokens.access_token}`, accept: "application/json" },
     redirect: "error",
     signal: AbortSignal.timeout(15_000),
@@ -618,14 +620,14 @@ export async function statusCmId(json = false): Promise<void> {
 
 async function probeOidcEndpoint(endpoint: string): Promise<{ reachable: boolean; status: number | null }> {
   try {
-    const response = await fetch(endpoint, {
+    const response = await createDebugFetch("oidc probe")(endpoint, {
       method: "HEAD",
       headers: { accept: "application/json" },
       redirect: "error",
       signal: AbortSignal.timeout(10_000),
     });
     if (response.status === 405 || response.status === 501) {
-      const fallback = await fetch(endpoint, {
+      const fallback = await createDebugFetch("oidc probe")(endpoint, {
         headers: { accept: "application/json" },
         redirect: "error",
         signal: AbortSignal.timeout(10_000),

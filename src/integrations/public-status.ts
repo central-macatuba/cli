@@ -4,9 +4,6 @@
  * só os helpers P2P específicos da CLI, que não foram para a SDK de propósito.
  */
 export {
-  fetchMonitorDocument,
-  fetchMonitorServices,
-  fetchUpptimeServices,
   filterServices,
   isMcraftUpptimeSite,
   isMonitorStatusDocument,
@@ -23,7 +20,37 @@ export {
   type UpptimeSite,
 } from "@centralmacatuba/status";
 
-import type { PublicServiceStatus } from "@centralmacatuba/status";
+import {
+  fetchMonitorDocument as fetchMonitorDocumentSdk,
+  fetchMonitorServices as fetchMonitorServicesSdk,
+  fetchUpptimeServices as fetchUpptimeServicesSdk,
+  type MonitorFetchOptions,
+  type PublicServiceStatus,
+  type StatusFetchOptions,
+  type StatusGroup,
+} from "@centralmacatuba/status";
+import { createDebugFetch } from "../core/logger.js";
+
+/**
+ * Status/monitor reads go through the SDK with a debug-logging fetch
+ * (host+path, status, duration; never query/headers/body). A caller-provided
+ * fetch is wrapped, not replaced.
+ */
+export function fetchUpptimeServices(group: StatusGroup, options: StatusFetchOptions = {}): Promise<PublicServiceStatus[]> {
+  return fetchUpptimeServicesSdk(group, { ...options, fetch: createDebugFetch("status", options.fetch) });
+}
+
+export function fetchMonitorServices(options: MonitorFetchOptions = {}): Promise<PublicServiceStatus[]> {
+  return fetchMonitorServicesSdk({ ...options, fetch: createDebugFetch("monitor", options.fetch) });
+}
+
+export function fetchMonitorDocument<T>(
+  name: "status" | "history" | "incidents",
+  validate?: (document: unknown) => boolean,
+  options: MonitorFetchOptions = {},
+): Promise<T> {
+  return fetchMonitorDocumentSdk<T>(name, validate, { ...options, fetch: createDebugFetch("monitor", options.fetch) });
+}
 
 export function unknownP2PRelayServices(reason: string): PublicServiceStatus[] {
   return ["mcraft-p2p", "mcraft-p2p-peerjs", "eaglercraft-relay", "eaglercraft-wisp"].map((id) => ({

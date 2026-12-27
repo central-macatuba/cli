@@ -105,7 +105,8 @@ export async function apiRequest(
   options: { sosPermissionGranted?: boolean } = {},
   outputPath?: string,
 ): Promise<unknown> {
-  debug(`Calling public API resource: ${namespace}.${method}`);
+  const operation = API_OPERATION_BY_METHOD.get(`${namespace}.${method}`);
+  debug(`api ${namespace}.${method} ${operation?.httpMethod ?? "GET"} ${operation?.path ?? ""}`.trimEnd());
   const client = await getClient();
   const { owner, callable } = resolveApiMethod(client, namespace, method);
   const split = splitApiParameters(namespace, method, query);
@@ -163,7 +164,7 @@ export async function apiCalendarGenerate(
   outputPath: string | undefined,
   json = false,
 ): Promise<void> {
-  debug("Calling public API resource: calendario.gerar");
+  debug("api calendario.gerar GET /api/calendario/gerar");
   const normalized = normalizeCalendarQuery(query);
   const client = await getClient();
   const { owner, callable } = resolveApiMethod(client, "calendario", "gerar");
@@ -244,6 +245,7 @@ export function hasNextServicePage(headers: Headers, receivedCount: number, page
 }
 
 export async function apiServicesExport(outputPath: string, query: ApiQuery = {}, json = false): Promise<void> {
+  debug("api servicos.verificar GET /api/servicos/verificar (export)");
   const client = await getClient() as object & {
     requestWithMetadata: (
       endpoint: "/api/servicos/verificar",

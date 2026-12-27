@@ -82,5 +82,6 @@ As integrações são independentes do CM ID. A CLI não transmite tokens de ses
 - `self-update` é um alias de alto nível para o fluxo já existente `update install`; ambos consultam a versão publicada antes de instalar e aceitam `--manager npm|pnpm`.
 - `integrations` lista as integrações conhecidas, os modos de acesso e requisitos de ativação. A listagem é um inventário local, não uma sonda de disponibilidade.
 - `doctor --fix` cria o arquivo de configuração padrão somente quando ele está ausente. Não sobrescreve JSON inválido, não apaga perfis e não tenta corrigir incompatibilidades do Node.js.
+- `--debug`/`--verbose` (ou `CM_DEBUG=1`/`CM_VERBOSE=1`, aliases) ligam registros `[cm:debug]` sanitizados em stderr: comando/recurso, host+caminho sem query, status e duração; no CM ID, só etapa e issuer. Stdout/`--json` permanecem limpos e `--quiet` não silencia debug explícito. Debug não é ambiente (sem `CM_ENV`): ambiente dev é perfil nomeado (`--profile dev` com `api.baseUrl`/`id.issuer` próprios); `doctor` reporta debug, perfil ativo e endpoints efetivos.
 - `config validate` valida o arquivo persistido sem aplicar o override temporário `CM_PROFILE`; `config list` lista configurações do perfil ativo ou de todos os perfis com `--all-profiles`, sempre redigindo chaves sensíveis.
 - `version`, `-v` e `--version` exibem a versão do pacote instalado.
