@@ -25,7 +25,7 @@ export interface ApiOperation {
 }
 
 export const API_OPENAPI_VERSION = "3.1.2";
-export const API_CONTRACT_VERSION = "1.1.2";
+export const API_CONTRACT_VERSION = "1.2.0";
 export const API_OPENAPI_SOURCE = "@centralmacatuba/api/openapi/openapi.json";
 
 export const API_COMMANDS = [
@@ -476,7 +476,7 @@ export const API_COMMANDS = [
     "httpMethod": "GET",
     "command": "mapa verify",
     "summary": "verificar",
-    "description": "Retorna mapas quando tipo=mapas (catálogo sem paginação); nos demais casos retorna pontos filtrados e paginados por page/limit. total representa o total filtrado e quantidade o tamanho da página.",
+    "description": "Retorna mapas quando tipo=mapas (catálogo sem paginação; formato=2d filtra leaflet, formato=3d maplibre/cesium, formato=360 retorna panoramas 360 próprios aprovados); nos demais casos retorna pontos filtrados e paginados por page/limit. total representa o total filtrado e quantidade o tamanho da página.",
     "parameters": [
       {
         "name": "tipo",
@@ -484,6 +484,18 @@ export const API_COMMANDS = [
         "required": false,
         "description": "",
         "type": "string"
+      },
+      {
+        "name": "formato",
+        "in": "query",
+        "required": false,
+        "description": "Só com tipo=mapas: 2d retorna camadas leaflet, 3d camadas maplibre/cesium, 360 panoramas próprios aprovados. Ausente retorna o catálogo de camadas inteiro. Valor inválido ou sem tipo=mapas responde 400.",
+        "type": "string",
+        "enum": [
+          "2d",
+          "3d",
+          "360"
+        ]
       },
       {
         "name": "criador",

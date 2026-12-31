@@ -13,7 +13,7 @@ describe("OpenAPI-generated public API CLI catalog", () => {
 
   it("retains contract metadata and all SDK resource namespaces", () => {
     expect(API_OPENAPI_VERSION).toBe("3.1.2");
-    expect(API_CONTRACT_VERSION).toBe("1.1.2");
+    expect(API_CONTRACT_VERSION).toBe("1.2.0");
     const namespaces = new Set(API_COMMANDS.map((item) => item.namespace.split(".")[0]));
     expect([...namespaces].sort()).toEqual([
       "avisos", "calendario", "dominios", "health", "informacoes", "jornal", "links",

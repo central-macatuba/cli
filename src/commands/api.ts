@@ -159,6 +159,29 @@ export function normalizeCalendarQuery(query: ApiQuery): ApiQuery {
   return normalized;
 }
 
+export type MapFormat = "2d" | "3d" | "360";
+
+/**
+ * Normalizes mapa/verificar parameters (contract 1.2.0, SDK 0.1.2): formato
+ * only applies with tipo=mapas (2d leaflet layers, 3d maplibre/cesium layers,
+ * 360 approved own panoramas); absent returns the full layer catalog. An
+ * invalid value, or formato without tipo=mapas, answers 400 in the API.
+ */
+export function normalizeMapVerifyQuery(query: ApiQuery): ApiQuery {
+  if (query.formato === undefined) return { ...query };
+  const formato = String(query.formato);
+  if (formato !== "2d" && formato !== "3d" && formato !== "360") {
+    throw new CliError(languageText("--format deve ser 2d, 3d ou 360.", "--format must be 2d, 3d or 360."), 2);
+  }
+  if (String(query.tipo ?? "") !== "mapas") {
+    throw new CliError(languageText(
+      "--format só vale com --type mapas; sem tipo=mapas a API responde 400.",
+      "--format only applies with --type mapas; without tipo=mapas the API answers 400.",
+    ), 2);
+  }
+  return { ...query, formato };
+}
+
 export async function apiCalendarGenerate(
   query: ApiQuery,
   outputPath: string | undefined,
