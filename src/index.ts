@@ -6,7 +6,7 @@ import { runDoctor } from "./commands/doctor.js";
 import { listConfig, validateConfig } from "./commands/config.js";
 import { registerIntegrationsCommand } from "./commands/integrations.js";
 import { sanitizeTerminalText, writeOutput } from "./core/output.js";
-import { apiCalendarGenerate, apiEndpoints, apiRequest, apiServicesExport, API_COMMANDS } from "./commands/api.js";
+import { apiCalendarGenerate, apiEndpoints, apiRequest, apiServicesExport, normalizeMapVerifyQuery, API_COMMANDS } from "./commands/api.js";
 import { getConfig, setConfig, showConfigPath } from "./commands/config.js";
 import { showLanguage, changeLanguage } from "./commands/language.js";
 import { reportError } from "./core/errors.js";
@@ -137,6 +137,24 @@ for (const item of apiOperations) {
         if (options.return !== undefined) query.retorno = options.return;
         validateRequiredApiParameters(item, query);
         await apiCalendarGenerate(query, options.output, program.opts().json);
+      });
+    continue;
+  }
+
+  if (item.namespace === "mapa" && item.method === "verificar") {
+    command
+      .option("--type <type>", t("api.mapType"))
+      .option("--format <2d|3d|360>", t("api.mapFormat"))
+      .option("--param <key=value>", t("api.param"), collectParam, [])
+      .option("--output <file>", t("api.output"))
+      .action(async (options: { type?: string; format?: string; param?: string[]; output?: string }) => {
+        if (options.format !== undefined && !["2d", "3d", "360"].includes(options.format)) throw new Error(t("api.invalidMapFormat"));
+        const query = parseParams(options.param);
+        if (options.type !== undefined) query.tipo = options.type;
+        if (options.format !== undefined) query.formato = options.format;
+        if (query.formato !== undefined && String(query.tipo ?? "") !== "mapas") throw new Error(t("api.mapFormatRequiresMaps"));
+        validateRequiredApiParameters(item, query);
+        await apiRequest(item.namespace, item.method, normalizeMapVerifyQuery(query), program.opts().json, {}, options.output);
       });
     continue;
   }

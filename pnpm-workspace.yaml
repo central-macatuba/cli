@@ -1,5 +1,5 @@
 minimumReleaseAgeExclude:
-  - '@centralmacatuba/api@0.1.1'
+  - '@centralmacatuba/api@0.1.2'
   - '@centralmacatuba/status@0.1.0'
 allowBuilds:
   esbuild: true
