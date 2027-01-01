@@ -51,11 +51,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/centralmacatuba/cli.git"
+    "url": "https://github.com/central-macatuba/cli.git"
   },
   "homepage": "https://cli.centralmacatuba.qzz.io/",
   "bugs": {
-    "url": "https://github.com/centralmacatuba/cli/issues"
+    "url": "https://github.com/central-macatuba/cli/issues"
   },
   "keywords": [
     "centralmacatuba",
