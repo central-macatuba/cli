@@ -13,8 +13,8 @@ type Integration = {
 const INTEGRATIONS: Integration[] = [
   { id: "api", name: "API pública / SDK", access: "public", capabilities: ["health", "jornal", "mapa", "servicos", "calendario", "sos"], requirement: "@centralmacatuba/api instalado até a publicação da dependência integrada" },
   { id: "cm-id", name: "CM ID", access: "oidc", capabilities: ["login", "whoami", "logout", "status", "verify"], requirement: "issuer OIDC disponível e Client ID nativo previamente cadastrado" },
-  { id: "upptime-core", name: "Upptime — serviços gerais", access: "public", capabilities: ["status"], requirement: "repositório centralmacatuba/status público" },
-  { id: "upptime-host", name: "Upptime — HOST", access: "public", capabilities: ["host status", "host doctor"], requirement: "repositório centralmacatuba/status-host público" },
+  { id: "upptime-core", name: "Upptime — serviços gerais", access: "public", capabilities: ["status"], requirement: "repositório central-macatuba/status público" },
+  { id: "upptime-host", name: "Upptime — HOST", access: "public", capabilities: ["host status", "host doctor"], requirement: "repositório central-macatuba/status-host público" },
   { id: "websocket-monitor", name: "WebSocket Monitor", access: "public", capabilities: ["monitor status", "services", "incidents", "history", "verify"], requirement: "documentos JSON públicos publicados no GitHub Pages" },
   { id: "mcraft-network", name: "Mcraft Network", access: "public", capabilities: ["network status", "list", "search", "get", "verify"], requirement: "API pública do diretório de proxies" },
   { id: "mcraft-catalogs", name: "Mcraft Maps e Mods", access: "public", capabilities: ["maps", "mods"], requirement: "catálogos públicos disponíveis" },
@@ -35,8 +35,8 @@ export function registerIntegrationsCommand(program: Command): void {
   const labels: Record<string, { name: string; requirement: string }> = english ? {
     api: { name: "Public API / SDK", requirement: "@centralmacatuba/api installed until the dependency is bundled for publication" },
     "cm-id": { name: "CM ID", requirement: "OIDC issuer available and native Client ID pre-registered" },
-    "upptime-core": { name: "Upptime — core services", requirement: "public centralmacatuba/status repository" },
-    "upptime-host": { name: "Upptime — HOST", requirement: "public centralmacatuba/status-host repository" },
+    "upptime-core": { name: "Upptime — core services", requirement: "public central-macatuba/status repository" },
+    "upptime-host": { name: "Upptime — HOST", requirement: "public central-macatuba/status-host repository" },
     "websocket-monitor": { name: "WebSocket Monitor", requirement: "public JSON documents published on GitHub Pages" },
     "mcraft-network": { name: "Mcraft Network", requirement: "public proxy directory API" },
     "mcraft-catalogs": { name: "Mcraft Maps and Mods", requirement: "public catalogs available" },
