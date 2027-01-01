@@ -1,0 +1,6 @@
+name: centralmacatuba-cli
+version: 0.1.7
+description: Use the official Central Macatuba - CLI to query public services, check status and authenticate with CM ID from the terminal.
+author: Desenvolvedor EE (Dev EE)
+license: MIT
+type: skill
