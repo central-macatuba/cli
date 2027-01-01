@@ -37,7 +37,7 @@ export function registerHostCommands(program: Command): void {
   host.command("status").description(text("consultar o status público dos serviços HOST", "read the public HOST service status"))
     .action(async () => {
       const services = await fetchUpptimeServices("host");
-      const report = { source: "centralmacatuba/status-host", overall: overallServiceState(services), services };
+      const report = { source: "central-macatuba/status-host", overall: overallServiceState(services), services };
       const json = Boolean(host.optsWithGlobals().json);
       writeOutput(json ? report : `HOST · ${report.overall}\n${renderServices(services)}\n\n${text("Status", "Status")}: https://status.host.centralmacatuba.qzz.io`, { json });
       if (services.some((service) => service.state === "down")) process.exitCode = 1;
