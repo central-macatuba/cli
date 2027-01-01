@@ -26,23 +26,23 @@ export async function collectStatus(group: StatusGroup): Promise<{ group: Status
     const [core, monitor] = await Promise.all([
       fetchUpptimeServices("all"),
       fetchMonitorServices().catch((error) => {
-        sources["centralmacatuba/websocket-monitor"] = error instanceof Error ? error.message : "indisponível";
-        return unknownP2PRelayServices(sources["centralmacatuba/websocket-monitor"] ?? "dados do monitor indisponíveis");
+        sources["central-macatuba/websocket-monitor"] = error instanceof Error ? error.message : "indisponível";
+        return unknownP2PRelayServices(sources["central-macatuba/websocket-monitor"] ?? "dados do monitor indisponíveis");
       }),
     ]);
     const observedRelays = selectP2PRelayServices(monitor);
-    services.push(...core, ...completeP2PRelayServices(monitor, sources["centralmacatuba/websocket-monitor"] ?? "relay não publicado pelo monitor"));
-    sources["centralmacatuba/status"] = "Upptime";
-    sources["centralmacatuba/status-host"] = "Upptime";
-    if (observedRelays.length && !sources["centralmacatuba/websocket-monitor"]) sources["centralmacatuba/websocket-monitor"] = "WebSocket Monitor status page";
-    else if (!sources["centralmacatuba/websocket-monitor"]) sources["centralmacatuba/websocket-monitor"] = "sem relays publicados";
+    services.push(...core, ...completeP2PRelayServices(monitor, sources["central-macatuba/websocket-monitor"] ?? "relay não publicado pelo monitor"));
+    sources["central-macatuba/status"] = "Upptime";
+    sources["central-macatuba/status-host"] = "Upptime";
+    if (observedRelays.length && !sources["central-macatuba/websocket-monitor"]) sources["central-macatuba/websocket-monitor"] = "WebSocket Monitor status page";
+    else if (!sources["central-macatuba/websocket-monitor"]) sources["central-macatuba/websocket-monitor"] = "sem relays publicados";
   } else if (group === "core") {
     const core = await fetchUpptimeServices("core");
     services.push(...core);
-    sources["centralmacatuba/status"] = "Upptime";
+    sources["central-macatuba/status"] = "Upptime";
   } else if (group === "host") {
     services.push(...await fetchUpptimeServices("host"));
-    sources["centralmacatuba/status-host"] = "Upptime";
+    sources["central-macatuba/status-host"] = "Upptime";
   } else {
     services.push(...await fetchUpptimeServices("mcraft"));
     try {
@@ -50,10 +50,10 @@ export async function collectStatus(group: StatusGroup): Promise<{ group: Status
       const observedRelays = selectP2PRelayServices(monitorServices);
       const relays = completeP2PRelayServices(monitorServices, "nenhum relay P2P foi publicado pelo monitor");
       services.push(...relays);
-      sources["centralmacatuba/websocket-monitor"] = observedRelays.length ? "WebSocket Monitor status page" : "sem relays publicados";
+      sources["central-macatuba/websocket-monitor"] = observedRelays.length ? "WebSocket Monitor status page" : "sem relays publicados";
     } catch (error) {
-      sources["centralmacatuba/websocket-monitor"] = error instanceof Error ? error.message : "indisponível";
-      for (const unknown of unknownP2PRelayServices(sources["centralmacatuba/websocket-monitor"] ?? "dados do monitor indisponíveis")) {
+      sources["central-macatuba/websocket-monitor"] = error instanceof Error ? error.message : "indisponível";
+      for (const unknown of unknownP2PRelayServices(sources["central-macatuba/websocket-monitor"] ?? "dados do monitor indisponíveis")) {
         if (!services.some((service) => service.id === unknown.id)) services.push(unknown);
       }
     }
